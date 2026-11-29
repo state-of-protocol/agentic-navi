@@ -227,6 +227,43 @@ Mesti pulangkan `206` dan `Content-Range`. PMTiles tidak berfungsi jika CDN memu
 dengan fail penuh. GitHub Pages **menyokong** Range 206 untuk fail di bawah had 100 MB — sebab
 itu `kl.pmtiles` (15 MB) boleh dihoskan terus di sana.
 
+## Ketepatan navigasi (harness)
+
+Enjin navigasi kini kelas tulen `src/core/navigator.ts`; `nav.worker.ts` hanya
+menyampaikan mesej. Ini membolehkan replay deterministik dan pengukuran.
+
+```
+npm run make:trace        # jana tests/fixtures/demo-trace.jsonl (120 fix, sigma 4 m)
+npm run eval:trace        # lapor CTE input/state, snap, ATE US, truth, RMSE heading
+npx vitest run            # 70 ujian, termasuk kesetaraan bit Navigator <-> worker asal
+```
+
+Trace ialah JSONL: satu baris `meta` (route), kemudian `fix` (dan `reset`).
+`fix` boleh membawa `truth` pilihan untuk ground truth RTK:
+
+```json
+{"t":"fix","fix":{"lon":101.4455,"lat":3.0448,"acc":4.9,"speed":14,"heading":92,"ts":1700000000000},
+ "truth":{"lon":101.4455,"lat":3.0449,"along":0}}
+```
+
+Metrik yang dilaporkan:
+
+- `CTE input` - jarak fix mentah ke route: ralat GPS + peta.
+- `CTE state` - jarak posisi yang dipaparkan ke route: baki selepas snap.
+  Nilai 0 bermakna enjin memaksa semua ke garisan, bukan bukti ketepatan.
+- `snap` - berapa jauh enjin mengalihkan fix mentah (bias).
+- `ATE US` - ralat along-track terhadap kebenaran (jika truth.along ada).
+- `truth` - jarak posisi enjin ke kebenaran RTK/sintetik. Ini metrik utama.
+- `RMSE heading` - bearing enjin berbanding bearing pergerakan kebenaran.
+
+`eval:trace` gagal (exit 1) jika melebihi ambang lalai: truth P95 > 12 m,
+state CTE P95 > 2.5 m, input CTE P95 > 15 m, snap P95 > 15 m, ATE US P95 > 12 m,
+heading RMSE > 15 deg. Ubah melalui `NAVI_MAX_*` dalam persekitaran.
+
+Untuk data sebenar: rekod daripada telefon dengan RTK atau penanda aras, kemudian
+tulis satu baris `fix` + `truth` setiap detik. Jangan gunakan output enjin sebagai
+kebenaran - itu tautologi.
+
 ## GPS sebenar
 
 GPS memerlukan **HTTPS** atau `localhost`. `http://192.168.x.x:5173` tidak dedahkan `navigator.geolocation`; apl akan

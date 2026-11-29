@@ -46,6 +46,9 @@ jobs:
       - name: Verify service worker precache
         run: npm run verify:dist
 
+      - name: Eval accuracy trace
+        run: npm run eval:trace
+
       - name: Disable Jekyll
         run: touch dist/.nojekyll
 

@@ -90,19 +90,26 @@ smoke test: kanvas + HUD 7 + SW 7 entri + muat turun region 15,247,260 bait
 
 ### P1 - Harness ketepatan (minggu 1-2)
 
-- [ ] Ekstrak logik worker ke `src/core/navigator.ts` (kelas tulen, jam disuntik).
-- [ ] `nav.worker.ts` jadi adapter nipis; tingkah laku sedia ada tidak berubah.
-- [ ] `src/accuracy/trace.ts` - skema `.jsonl` v1 + pengesah.
-- [ ] `src/accuracy/metrics.ts` - CTE (P50/P95/P99/MAX), ATE, RMSE heading,
-      offset masa manuver, masa pemulihan snap.
-- [ ] `src/accuracy/replay.ts` - replay deterministik dengan jam maya.
-- [ ] `tools/eval-trace.mjs` - CLI laporan metrik.
-- [ ] Ujian: laluan lurus + selekoh, hingar Gaussian deterministik, fix hilang 5 s,
-      lompatan 150 m; ambang regresi dalam CI.
+- [x] Ekstrak logik worker ke `src/core/navigator.ts` (kelas tulen, jam disuntik).
+- [x] `nav.worker.ts` jadi adapter nipis; output bit-identik dengan worker asal
+      (`tests/navigator.equivalence.test.ts`, 61 mesej, 9 tempat perpuluhan).
+- [x] `src/accuracy/trace.ts` - skema `.jsonl` v1 + pengesah + `truth`.
+- [x] `src/accuracy/metrics.ts` - CTE input/state, ATE US, snap, RMSE heading.
+- [x] `src/accuracy/replay.ts` - replay deterministik dengan jam maya.
+- [x] `tools/eval-trace.mjs` - CLI laporan metrik + ambang (env boleh ubah).
+- [x] `tools/make-trace.mjs` - penjana trace sintetik dengan ground truth.
+- [x] Ujian: route lurus/selekoh, hingar deterministik, jurang 8 s, CTE 30 m.
 - [ ] Rekod `trace` sebenar (bas/kereta) dengan RTK atau penanda aras.
+- [ ] Offset masa manuver + masa pemulihan snap.
 
-**Bukti P1**: laporan `cte_p95`, `ate_p99`, `heading_rmse`, `maneuver_offset_ms`
-untuk sekurang-kurangnya satu trace sebenar dan satu sintetik.
+**Bukti P1**: `demo-trace.jsonl` 120 fix, sigma 4 m:
+CTE input P95 7.41 m, CTE state P95 0.00 m, snap P95 8.66 m,
+truth P95 6.28 m / P99 8.93 m, ATE US P95 7.29 m, 70 ujian lulus.
+CI menjalankan `eval:trace` dan gagal jika truth P95 > 12 m.
+
+**Nota**: CTE state = 0 ialah sifat snap semasa (enjin memaksa posisi ke
+polylin). Ia bukan bukti ketepatan. Metrik yang mengikat ialah `truth`.
+Fasa P2 menukar snap kepada map matching berkebarangkalian.
 
 ### P2 - Map matching dan ketidakpastian (minggu 3)
 
@@ -177,3 +184,5 @@ di telefon pertengahan; 100/100 OD lulus.
 6. `feat(accuracy): replay harness + CTE/ATE metrics`
 7. `chore(deps): maplibre-gl 6.20.0` (disekat: worker ESM pecah)
 8. `ci: gate deploy on verify` (siap)
+
+

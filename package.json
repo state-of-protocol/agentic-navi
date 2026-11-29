@@ -11,11 +11,14 @@
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "eval:trace": "node tools/eval-trace.mjs tests/fixtures/demo-trace.jsonl",
+    "make:trace": "node tools/make-trace.mjs",
     "proxy": "node plugins/agentic-ask/server/proxy.cjs",
     "worker:dev": "wrangler dev --config worker/wrangler.toml",
     "worker:secret": "wrangler secret put NVIDIA_API_KEY --config worker/wrangler.toml",
     "worker:deploy": "wrangler deploy --config worker/wrangler.toml",
-    "push": "node tools/plugin-push.cjs"
+    "push": "node tools/plugin-push.cjs",
+    "scan:tokens": "node tools/scan-tokens.mjs"
   },
   "dependencies": {
     "maplibre-gl": "5.24.1",
