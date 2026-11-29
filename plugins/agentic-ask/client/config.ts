@@ -12,16 +12,17 @@ export const DEFAULTS = {
 } as const;
 
 /** Cadangan permulaan sahaja — senarai sebenar bergantung pada akaun anda. Tekan "Muat senarai model" untuk yang terkini.
- *  Nota: model llama-3.3 / qwen3 lama sudah EOL pada endpoint NVIDIA (410/404). */
+ *  Nota: model llama-3.3 / qwen3 lama sudah EOL pada endpoint NVIDIA (410/404).
+ *  Susunan: diuji 29 Nov 2026. Masa jawapan satu ayat (termasuk token penaakulan):
+ *  minimax ~2s · nemotron-lightning ~6s · mistral-large ~27s · glm-5.3-flash ~283s (dibuang). */
 export const PRESET_MODELS = [
   'nvidia/nemotron-3.5-lightning-30b-a3b',
+  'minimaxai/minimax-m3.1-flash',
   'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
   'nvidia/nemotron-3-ultra-550b-a55b',
-  'mistralai/mistral-large-4-1t-a52b',
-  'z-ai/glm-5.3-flash',
-  'minimaxai/minimax-m3.1-flash',
   'moonshotai/kimi-k3.1-pro',
   'google/gemma-3-12b-it',
+  'mistralai/mistral-large-4-1t-a52b',
 ];
 
 export const key = (k: string) => `agentic.${k}`;

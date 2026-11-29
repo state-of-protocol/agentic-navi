@@ -28,9 +28,9 @@ dengan hingar GPS supaya kamera, snap, manuver dan HUD boleh diuji. Tambah peta 
 | Turn banner, dock HUD, import `.pmtiles` | Label jalan (perlu glyph SDF dibundel) |
 | Sistem plugin + alat agen | |
 
-Disahkan di sini: typecheck, 20 ujian (Kalman, snap, manuver, router A*, gelung agen + proksi dengan hulu palsu),
-build produksi, ujian asap proksi. **Belum diuji:** rendering dalam pelayar/telefon sebenar, import OPFS,
-muat PMTiles sebenar, dan skrip Planetiler. Uji di telefon dahulu sebelum menambah M3.
+Disahkan di sini: typecheck, 31 ujian (Kalman, snap, manuver, router A*, gelung agen, proksi Node + Worker
+dengan hulu palsu), build produksi, ujian asap proksi, dan deploy GitHub Pages. **Belum diuji:** rendering
+dalam telefon sebenar, import OPFS, muat PMTiles sebenar, dan skrip Planetiler.
 
 Router A* core ada dalam `src/core/router.ts` (CSR + heap + ujian), tetapi belum disambungkan kepada
 graph OSM sebenar atau `nav.worker`.
@@ -62,6 +62,21 @@ permintaan setiap soalan; proksi cuba semula pada 429. Tiada streaming (v1). Tid
 Guna dari telefon: proksi berjalan di PC, jadi set `AGENTIC_HOST=0.0.0.0`, tambah origin PWA dalam `AGENTIC_ALLOWED_ORIGINS`,
 dan URL proksi = IP LAN PC. Ini mendedahkan kunci anda kepada LAN — jangan lakukannya di rangkaian awam.
 
+#### Cloudflare Worker (produksi, untuk GitHub Pages)
+
+GitHub Pages tidak boleh menyimpan kunci. Worker menyimpan `NVIDIA_API_KEY` sebagai secret dan memberi HTTPS.
+
+1. `npx wrangler login` — buka pelayar dan benarkan akaun Cloudflare anda.
+2. `npm run worker:secret` — tampal kunci NVIDIA bila diminta.
+3. `npm run worker:deploy` — salin URL `https://agentic-navi-proxy.<subdomain>.workers.dev`.
+4. Dalam apl: **Tanya → Tetapan → URL proksi** → tampal URL Worker (disimpan dalam localStorage).
+5. Uji: `curl https://<url-worker>/health` → `{"ok":true,...}`.
+
+`worker/wrangler.toml` mengawal origin yang dibenarkan, senarai putih model dan `MAX_TOKENS`.
+URL Worker adalah awam — CORS bukan keselamatan. Tambah **Security → WAF → Rate limiting** di Cloudflare
+(contoh: 30 permintaan/minit per IP untuk `/v1/chat/completions`) supaya kuota NVIDIA tidak disalah guna.
+Untuk dev tempatan Worker: salin `worker/.dev.vars.example` → `worker/.dev.vars`, isi kunci, `npm run worker:dev`.
+
 ### Plugin baharu
 `plugins/<nama>/client/index.ts` dengan `export default { id, name, setup(app) }`. `app` memberi `map, nav, hud, settings, tools, driver`.
 
@@ -83,8 +98,8 @@ Atribusi © OpenStreetMap contributors dipaparkan pada peta.
 
 Workflow `.github/workflows/pages.yml` membina `dist` dan deploy secara automatik pada setiap push ke `main`.
 Di GitHub: **Settings → Pages → Source: GitHub Actions**. `.env` tidak di-deploy dan tidak dibaca oleh browser;
-kunci NVIDIA kekal dalam proksi (lihat bahagian agentic-ask).
+kunci NVIDIA kekal dalam proksi Node tempatan atau Cloudflare Worker (lihat bahagian agentic-ask).
 
 ## Skrip
 
-`dev` · `build` · `preview` · `typecheck` · `test` · `proxy` · `push`
+`dev` · `build` · `preview` · `typecheck` · `test` · `proxy` · `worker:dev` · `worker:secret` · `worker:deploy` · `push`

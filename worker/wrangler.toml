@@ -1,0 +1,25 @@
+# Proksi agentic-ask untuk Cloudflare Workers.
+# Deploy:  npm run worker:deploy
+# Secret:  npx wrangler secret put NVIDIA_API_KEY --config worker/wrangler.toml
+#
+# JANGAN letak NVIDIA_API_KEY dalam fail ini. Fail ini masuk git.
+
+name = "agentic-navi-proxy"
+main = "src/index.ts"
+compatibility_date = "2026-11-29"
+workers_dev = true
+
+[vars]
+NVIDIA_BASE_URL = "https://integrate.api.nvidia.com"
+
+# Origin pelayar yang dibenarkan. Tambah domain lain jika perlu.
+ALLOWED_ORIGINS = "https://state-of-protocol.github.io,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173"
+
+# Had atas max_tokens setiap permintaan (kawalan kos).
+MAX_TOKENS = "4096"
+
+# Senarai putih model. Kosongkan untuk membenarkan semua model akaun.
+ALLOWED_MODELS = "nvidia/nemotron-3.5-lightning-30b-a3b,minimaxai/minimax-m3.1-flash,nvidia/nemotron-3-nano-omni-30b-a3b-reasoning,nvidia/nemotron-3-ultra-550b-a55b,moonshotai/kimi-k3.1-pro,google/gemma-3-12b-it,mistralai/mistral-large-4-1t-a52b"
+
+[observability]
+enabled = true

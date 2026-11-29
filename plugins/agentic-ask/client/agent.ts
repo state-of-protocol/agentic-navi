@@ -54,7 +54,9 @@ export async function runAgent(o: AgentOptions): Promise<void> {
       body: JSON.stringify({
         model: o.model,
         temperature: o.temperature,
-        max_tokens: 1024,
+        // Model penaakulan (nemotron, minimax) guna sebahagian token untuk reasoning_content;
+        // 1024 terlalu ketat untuk satu pusingan alat.
+        max_tokens: 2048,
         messages: [{ role: 'system', content: o.system }, ...o.history],
         ...(toolDefs?.length ? { tools: toolDefs, tool_choice: 'auto' } : {}),
       }),

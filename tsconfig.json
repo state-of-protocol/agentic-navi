@@ -12,5 +12,5 @@
     "noEmit": true,
     "isolatedModules": true
   },
-  "include": ["src", "plugins/*/client", "tests"]
+  "include": ["src", "plugins/*/client", "worker/src", "tests"]
 }
