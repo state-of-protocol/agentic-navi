@@ -79,6 +79,7 @@ async function commit(
     return written.size;
   } catch (e) {
     await d.removeEntry(part).catch(() => {});
+    await d.removeEntry(finalName(id)).catch(() => {});
     throw e;
   }
 }
@@ -100,7 +101,10 @@ export async function openRegion(id: string): Promise<File | null> {
   if (!opfsSupported()) return null;
   try {
     const fh = await (await dir()).getFileHandle(finalName(id));
-    return await fh.getFile();
+    const f = await fh.getFile();
+    if (f.size < PMTILES_MIN_BYTES) return null;
+    const head = new Uint8Array(await f.slice(0, 127).arrayBuffer());
+    return parsePmtilesHeader(head) ? f : null;
   } catch {
     return null;
   }
