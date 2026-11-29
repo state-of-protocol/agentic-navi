@@ -43,6 +43,9 @@ jobs:
           # Jika kosong, lalai ialah proksi Node http://127.0.0.1:8787 (dev sahaja).
           VITE_AGENTIC_PROXY_URL: ${{ vars.AGENTIC_PROXY_URL }}
 
+      - name: Verify service worker precache
+        run: npm run verify:dist
+
       - name: Disable Jekyll
         run: touch dist/.nojekyll
 

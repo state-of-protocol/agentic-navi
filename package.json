@@ -7,6 +7,7 @@
     "dev": "vite --host",
     "dev:local": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
+    "verify:dist": "node tools/verify-dist.mjs",
     "preview": "vite preview --host",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
@@ -17,7 +18,7 @@
     "push": "node tools/plugin-push.cjs"
   },
   "dependencies": {
-    "maplibre-gl": "^5.0.0",
+    "maplibre-gl": "5.24.1",
     "pmtiles": "^4.0.0"
   },
   "devDependencies": {

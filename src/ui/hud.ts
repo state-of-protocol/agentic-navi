@@ -53,7 +53,18 @@ export function createHud(root: HTMLElement): Hud {
   const status = h('div', { class: 'status', hidden: true, role: 'status' });
   const gpsState = h('div', { class: 'status gps-state', hidden: true, role: 'status', 'aria-live': 'polite' });
   const arrow = h('div', { class: 'vehicle', 'aria-hidden': 'true' });
-  arrow.innerHTML = '<svg viewBox="0 0 48 48" width="44" height="44"><path d="M24 4 40 42 24 34 8 42Z" fill="#00E5FF" stroke="#003F4A" stroke-width="3" stroke-linejoin="round"/></svg>';
+  const arrowSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  arrowSvg.setAttribute('viewBox', '0 0 48 48');
+  arrowSvg.setAttribute('width', '44');
+  arrowSvg.setAttribute('height', '44');
+  const arrowPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  arrowPath.setAttribute('d', 'M24 4 40 42 24 34 8 42Z');
+  arrowPath.setAttribute('fill', '#00E5FF');
+  arrowPath.setAttribute('stroke', '#003F4A');
+  arrowPath.setAttribute('stroke-width', '3');
+  arrowPath.setAttribute('stroke-linejoin', 'round');
+  arrowSvg.append(arrowPath);
+  arrow.append(arrowSvg);
 
   const speedVal = h('span', { class: 'speed-val num' }, '0');
   const tripDist = h('span', { class: 'trip-dist num' }, '—');

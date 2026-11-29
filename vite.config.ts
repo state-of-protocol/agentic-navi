@@ -1,13 +1,8 @@
-import { createHash } from 'node:crypto';
-import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { defineConfig, type Plugin } from 'vite';
+import { buildFiles, cacheVersion } from './tools/service-worker.mjs';
 
-/**
- * Isi PRECACHE dalam dist/sw.js dengan semua aset build.
- * Tanpa ini, lawatan pertama yang terus offline akan gagal kerana JS/CSS
- * ber-hash belum pernah melalui fetch handler service worker.
- */
 function precacheServiceWorker(): Plugin {
   let outDir = 'dist';
 
@@ -18,38 +13,26 @@ function precacheServiceWorker(): Plugin {
       outDir = resolve(config.root, config.build.outDir);
     },
     closeBundle() {
+      const files = buildFiles(outDir);
+      const version = cacheVersion(outDir, files);
       const swPath = resolve(outDir, 'sw.js');
-      const assetsDir = resolve(outDir, 'assets');
 
-      const files: string[] = ['./', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
-
-      for (const name of readdirSync(assetsDir).sort()) {
-        const full = resolve(assetsDir, name);
-        if (!statSync(full).isFile()) continue;
-        files.push(`./assets/${name}`);
-      }
-
-      const hash = createHash('sha256');
-      for (const rel of files) {
-        const full = rel === './' ? resolve(outDir, 'index.html') : resolve(outDir, rel.slice(2));
-        hash.update(rel);
-        hash.update(readFileSync(full));
-      }
-
-      const version = hash.digest('hex').slice(0, 10);
       let sw = readFileSync(swPath, 'utf8');
-
       if (!sw.includes("const PRECACHE = ['./', './manifest.webmanifest'];")) {
         throw new Error('sw.js: placeholder PRECACHE tidak dijumpai');
+      }
+      if (!sw.includes("const CACHE = 'navi-shell-v1';")) {
+        throw new Error('sw.js: placeholder CACHE tidak dijumpai');
       }
 
       sw = sw.replace(
         "const PRECACHE = ['./', './manifest.webmanifest'];",
         `const PRECACHE = ${JSON.stringify(files)};`,
       );
-      sw = sw.replace("const CACHE = 'navi-shell-v1';", `const CACHE = 'navi-shell-${version}';`);
+      sw = sw.replace("const CACHE = 'navi-shell-v1';", `const CACHE = 'navi-shell-${version}'`);
 
       writeFileSync(swPath, sw);
+      console.log(`[precache] ${files.length} fail, cache navi-shell-${version}`);
     },
   };
 }
@@ -57,6 +40,8 @@ function precacheServiceWorker(): Plugin {
 export default defineConfig({
   base: './',
   worker: { format: 'es' },
+  // MapLibre 6 memuatkan worker ESM melalui URL; dep-optimizer Vite memecahkannya.
+  optimizeDeps: { exclude: ['maplibre-gl'] },
   build: { target: 'es2022', sourcemap: false },
   server: {
     port: 5173,
