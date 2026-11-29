@@ -57,7 +57,7 @@ describe('agentic-ask end-to-end (hulu palsu)', () => {
     const history: Msg[] = [{ role: 'user', content: 'berapa jauh lagi?' }];
     const events: string[] = [];
     await runAgent({
-      proxyUrl: `http://127.0.0.1:${PX}`, model: 'meta/llama-3.3-70b-instruct', temperature: 0.3, maxSteps: 4,
+      proxyUrl: `http://127.0.0.1:${PX}`, model: 'nvidia/nemotron-3.5-lightning-30b-a3b', temperature: 0.3, maxSteps: 4,
       system: 'uji', tools, history, onEvent: (e) => events.push(e.type === 'tool' ? `tool:${e.name}` : `answer:${e.text}`),
     });
     expect(events).toEqual(['tool:get_nav_status', 'answer:Baki 1.2 km.']);

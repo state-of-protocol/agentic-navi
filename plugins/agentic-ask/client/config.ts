@@ -1,6 +1,6 @@
 export const DEFAULTS = {
   proxyUrl: 'http://127.0.0.1:8787',
-  model: 'meta/llama-3.3-70b-instruct',
+  model: 'nvidia/nemotron-3.5-lightning-30b-a3b',
   temperature: 0.3,
   maxSteps: 4,
   useTools: true,
@@ -11,12 +11,17 @@ export const DEFAULTS = {
     'Gunakan alat yang disediakan untuk fakta masa nyata (kelajuan, jarak, status). Jangan reka data; jika alat tidak boleh menjawab, katakan begitu.',
 } as const;
 
-/** Cadangan permulaan sahaja — senarai sebenar bergantung pada akaun anda. Tekan "Muat senarai model" untuk yang terkini. */
+/** Cadangan permulaan sahaja — senarai sebenar bergantung pada akaun anda. Tekan "Muat senarai model" untuk yang terkini.
+ *  Nota: model llama-3.3 / qwen3 lama sudah EOL pada endpoint NVIDIA (410/404). */
 export const PRESET_MODELS = [
-  'meta/llama-3.3-70b-instruct',
-  'nvidia/llama-3.3-nemotron-super-49b-v1.5',
-  'meta/llama-3.1-8b-instruct',
-  'qwen/qwen3-235b-a22b',
+  'nvidia/nemotron-3.5-lightning-30b-a3b',
+  'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning',
+  'nvidia/nemotron-3-ultra-550b-a55b',
+  'mistralai/mistral-large-4-1t-a52b',
+  'z-ai/glm-5.3-flash',
+  'minimaxai/minimax-m3.1-flash',
+  'moonshotai/kimi-k3.1-pro',
+  'google/gemma-3-12b-it',
 ];
 
 export const key = (k: string) => `agentic.${k}`;

@@ -1,9 +1,11 @@
-/* Service worker ringkas: shell aplikasi sahaja. Peta berada dalam OPFS, bukan Cache API. */
+/* Service worker ringkas: shell aplikasi sahaja. Peta berada dalam OPFS, bukan Cache API.
+   Senarai PRECACHE diisi oleh plugin Vite semasa build (aset ber-hash + ikon). */
 const CACHE = 'navi-shell-v1';
+const PRECACHE = ['./', './manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.webmanifest'])));
+  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)));
 });
 
 self.addEventListener('activate', (e) => {

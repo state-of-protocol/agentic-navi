@@ -28,9 +28,12 @@ dengan hingar GPS supaya kamera, snap, manuver dan HUD boleh diuji. Tambah peta 
 | Turn banner, dock HUD, import `.pmtiles` | Label jalan (perlu glyph SDF dibundel) |
 | Sistem plugin + alat agen | |
 
-Disahkan di sini: typecheck, 11 ujian (Kalman, snap, manuver, gelung agen + proksi dengan hulu palsu),
+Disahkan di sini: typecheck, 20 ujian (Kalman, snap, manuver, router A*, gelung agen + proksi dengan hulu palsu),
 build produksi, ujian asap proksi. **Belum diuji:** rendering dalam pelayar/telefon sebenar, import OPFS,
 muat PMTiles sebenar, dan skrip Planetiler. Uji di telefon dahulu sebelum menambah M3.
+
+Router A* core ada dalam `src/core/router.ts` (CSR + heap + ujian), tetapi belum disambungkan kepada
+graph OSM sebenar atau `nav.worker`.
 
 ## Plugin
 
@@ -75,6 +78,12 @@ Atribusi © OpenStreetMap contributors dipaparkan pada peta.
 - **Service worker ringkas** (shell sahaja); peta disimpan dalam OPFS, bukan Cache API.
 - Import ke OPFS guna `createWritable` di thread utama: Chrome/Android sokong, Safari belum.
 - GPS PWA berhenti bila skrin mati; apl meminta Wake Lock semasa mod GPS.
+
+## Deploy GitHub Pages
+
+Workflow `.github/workflows/pages.yml` membina `dist` dan deploy secara automatik pada setiap push ke `main`.
+Di GitHub: **Settings → Pages → Source: GitHub Actions**. `.env` tidak di-deploy dan tidak dibaca oleh browser;
+kunci NVIDIA kekal dalam proksi (lihat bahagian agentic-ask).
 
 ## Skrip
 
