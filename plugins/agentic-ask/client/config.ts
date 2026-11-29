@@ -1,10 +1,16 @@
 /**
- * Lalai produksi: Worker HTTPS. Boleh ditukar dalam Tetapan → URL proksi.
- * Untuk dev tempatan dengan `npm run proxy`, tetapkan VITE_AGENTIC_PROXY_URL
- * dalam .env (contoh: http://127.0.0.1:8787).
+ * Lalai: proksi Node tempatan. Untuk telefon, tetapkan URL Worker HTTPS dalam
+ * Tetapan → URL proksi, atau bina dengan VITE_AGENTIC_PROXY_URL.
+ * Jika aplikasi dibuka melalui tunnel awam (bukan localhost), proksi relatif
+ * ('' → /v1) digunakan supaya Vite memproksi ke proksi PC di belakang tunnel.
  */
+const tunnel =
+  typeof location !== 'undefined' &&
+  !/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) &&
+  /\.trycloudflare\.com$/.test(location.hostname);
+
 export const DEFAULTS = {
-  proxyUrl: import.meta.env.VITE_AGENTIC_PROXY_URL || 'https://agentic-navi-proxy.abiding-scraper.workers.dev',
+  proxyUrl: import.meta.env.VITE_AGENTIC_PROXY_URL || (tunnel ? '' : 'http://127.0.0.1:8787'),
   model: 'nvidia/nemotron-3.5-lightning-30b-a3b',
   temperature: 0.3,
   maxSteps: 4,

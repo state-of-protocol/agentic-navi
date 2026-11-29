@@ -87,8 +87,8 @@ async function boot() {
   nav.setRoute(mode === 'sim' ? demo : null);
   setRouteLine(mode === 'sim' ? demo : null);
   driver.start(mode);
-  if (mode === 'gps' && !sourceUrl) {
-    hud.toast('Tiada data peta. Import region dalam Tetapan untuk lihat jalan.');
+  if (!sourceUrl) {
+    hud.toast('Tiada data peta. Buka Tetapan → Peta offline → Muat turun region.');
   }
 
   startRenderLoop(map, nav, document.getElementById('map')!);

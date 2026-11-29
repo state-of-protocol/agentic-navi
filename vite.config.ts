@@ -58,6 +58,26 @@ export default defineConfig({
   base: './',
   worker: { format: 'es' },
   build: { target: 'es2022', sourcemap: false },
-  server: { port: 5173 },
+  server: {
+    port: 5173,
+    // Dev sahaja: benarkan telefon memanggil proksi agentic pada PC yang sama
+    // melalui HTTPS tunnel. Vite kekal di 127.0.0.1 (tidak terdedah ke LAN).
+    // Produksi kekal di Worker; kunci NVIDIA tidak masuk bundle.
+    proxy: {
+      '/v1': {
+        target: 'http://127.0.0.1:8787',
+        changeOrigin: false,
+        // Tunnel Cloudflare menghantar Origin https://*.trycloudflare.com yang
+        // bukan dalam ALLOWED_ORIGINS proksi. Buang Origin hanya untuk dev ini.
+        configure: (proxy) => {
+          proxy.on('proxyReq', (req) => req.removeHeader('origin'));
+        },
+      },
+      '/health': {
+        target: 'http://127.0.0.1:8787',
+        changeOrigin: false,
+      },
+    },
+  },
   plugins: [precacheServiceWorker()],
 });

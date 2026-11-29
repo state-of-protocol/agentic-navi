@@ -38,6 +38,10 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          # Pilihan: tetapkan Repository → Settings → Variables → Actions.
+          # Jika kosong, lalai ialah proksi Node http://127.0.0.1:8787 (dev sahaja).
+          VITE_AGENTIC_PROXY_URL: ${{ vars.AGENTIC_PROXY_URL }}
 
       - name: Disable Jekyll
         run: touch dist/.nojekyll

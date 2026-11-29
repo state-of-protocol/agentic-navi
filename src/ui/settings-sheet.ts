@@ -56,7 +56,7 @@ export function openSettings(app: AppContext, onReload: () => void) {
         const probe = await gpsProbe();
         sel.disabled = false;
 
-        if (!probe.ok) {
+        if (!probe.ok && (!window.isSecureContext || probe.reason === 'denied')) {
           sel.value = app.driver.mode;
           gpsOut.textContent = probe.message;
           gpsHelp.hidden = probe.reason !== 'denied';
@@ -64,7 +64,9 @@ export function openSettings(app: AppContext, onReload: () => void) {
           return;
         }
 
-        gpsOut.textContent = `GPS ok · ±${Math.round(probe.acc)} m`;
+        gpsOut.textContent = probe.ok
+          ? `GPS ok · ±${Math.round(probe.acc)} m`
+          : `${probe.message} Mod GPS dimulakan, menunggu isyarat…`;
       }
 
       app.settings.set('mode', m);
@@ -196,7 +198,7 @@ export function openSettings(app: AppContext, onReload: () => void) {
     ...(opfsSupported() ? [h('button', { type: 'button', class: 'primary', onclick: () => file.click() }, 'Import fail .pmtiles')] : []),
     file,
     h('p', { class: 'muted' }, 'Region remote dimuat turun ke storan pelayar (OPFS) untuk navigasi offline. Guna Wi-Fi untuk fail besar.'),
-    h('p', { class: 'muted' }, 'Data peta © OpenStreetMap contributors.'),
+    h('p', { class: 'muted' }, 'Data peta © OpenMapTiles © OpenStreetMap contributors.'),
   );
 
   void refresh();

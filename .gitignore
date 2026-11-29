@@ -10,3 +10,4 @@ public/regions/*.pmtiles
 tools/data
 data/sources
 *.osm.pbf
+tools/cloudflared.exe

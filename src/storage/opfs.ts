@@ -10,7 +10,11 @@ export interface RegionInfo {
   bytes: number;
 }
 
-export const opfsSupported = () => typeof navigator !== 'undefined' && !!navigator.storage?.getDirectory;
+export const opfsSupported = () =>
+  typeof navigator !== 'undefined' &&
+  !!navigator.storage?.getDirectory &&
+  typeof FileSystemFileHandle !== 'undefined' &&
+  'createWritable' in FileSystemFileHandle.prototype;
 
 export async function listRegions(): Promise<RegionInfo[]> {
   if (!opfsSupported()) return [];
