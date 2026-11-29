@@ -1,5 +1,10 @@
+/**
+ * Lalai produksi: Worker HTTPS. Boleh ditukar dalam Tetapan → URL proksi.
+ * Untuk dev tempatan dengan `npm run proxy`, tetapkan VITE_AGENTIC_PROXY_URL
+ * dalam .env (contoh: http://127.0.0.1:8787).
+ */
 export const DEFAULTS = {
-  proxyUrl: 'http://127.0.0.1:8787',
+  proxyUrl: import.meta.env.VITE_AGENTIC_PROXY_URL || 'https://agentic-navi-proxy.abiding-scraper.workers.dev',
   model: 'nvidia/nemotron-3.5-lightning-30b-a3b',
   temperature: 0.3,
   maxSteps: 4,

@@ -84,7 +84,12 @@ Untuk dev tempatan Worker: salin `worker/.dev.vars.example` → `worker/.dev.var
 
 `tools\build-region.bat selangor` (Planetiler, Java 21+, belum diuji) → `tools\data\selangor.pmtiles` → Tetapan → *Import fail .pmtiles*.
 Untuk pembangunan: letak `public/regions/roads.pmtiles`. Skema dijangka OpenMapTiles (lapisan `transportation`, medan `class`).
-Atribusi © OpenStreetMap contributors dipaparkan pada peta.
+Atribusi © OpenMapTiles © OpenStreetMap contributors dipaparkan pada peta.
+
+Repo ini membundel **`public/regions/kl.pmtiles`** (15 MB, Lembah Klang, zoom 0–14, layer `transportation` sahaja)
+supaya butang **Muat turun** dalam Tetapan terus berfungsi tanpa R2. Fail ini dijana daripada
+Geofabrik `malaysia-singapore-brunei` (29 Nov 2026). Data peta: © OpenMapTiles, © OpenStreetMap contributors
+(ODbL). Jika region lain diperlukan, hostkan fail di R2/CDN di bawah atau gantikan `kl.pmtiles`.
 
 ### Manifest region remote (R2/CDN)
 

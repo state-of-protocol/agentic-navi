@@ -57,7 +57,7 @@ export function buildStyle(sourceUrl: string | null): StyleSpecification {
     version: 8,
     sources: {
       ...(sourceUrl
-        ? { roads: { type: 'vector' as const, url: sourceUrl, attribution: '© OpenStreetMap contributors' } }
+        ? { roads: { type: 'vector' as const, url: sourceUrl, attribution: '© OpenMapTiles © OpenStreetMap contributors' } }
         : {}),
       route: { type: 'geojson', data: { type: 'FeatureCollection', features: [] } },
     },

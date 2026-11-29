@@ -5,5 +5,8 @@ dist
 .wrangler
 *.log
 public/regions/*.pmtiles
+# Region demo kecil untuk Lembah Klang (15 MB) — dihoskan di GitHub Pages.
+!public/regions/kl.pmtiles
 tools/data
+data/sources
 *.osm.pbf

@@ -1,4 +1,13 @@
 {
   "version": 1,
-  "regions": []
+  "regions": [
+    {
+      "id": "kl",
+      "name": "Kuala Lumpur / Lembah Klang",
+      "url": "kl.pmtiles",
+      "bytes": 15247260,
+      "bbox": [100.7, 2.5, 102.0, 3.9],
+      "attribution": "© OpenMapTiles © OpenStreetMap contributors"
+    }
+  ]
 }
