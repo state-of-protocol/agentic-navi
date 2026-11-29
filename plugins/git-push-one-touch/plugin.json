@@ -1,0 +1,9 @@
+{
+  "id": "git-push-one-touch",
+  "name": "Git push one touch",
+  "kind": "tool",
+  "description": "Commit + push ke GitHub dengan token dalam .env (token tidak disimpan dalam .git/config).",
+  "entry": "push.js",
+  "env": ["GITHUB_TOKEN", "GITHUB_USER", "GITHUB_REPO"],
+  "patch": "Satu baris: ROOT boleh ditimpa melalui PUSH_ROOT supaya plugin boleh duduk di folder berasingan."
+}

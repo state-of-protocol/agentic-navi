@@ -1,0 +1,7 @@
+node_modules
+dist
+.env
+*.log
+public/regions/*.pmtiles
+tools/data
+*.osm.pbf

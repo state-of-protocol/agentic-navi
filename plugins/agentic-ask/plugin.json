@@ -1,0 +1,9 @@
+{
+  "id": "agentic-ask",
+  "name": "Agentic Ask",
+  "kind": "runtime",
+  "description": "Pembantu AI beralat (tool-calling) melalui endpoint percuma NVIDIA (build.nvidia.com). Kunci kekal dalam proksi tempatan.",
+  "client": "client/index.ts",
+  "server": "server/proxy.cjs",
+  "env": ["NVIDIA_API_KEY"]
+}

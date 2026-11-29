@@ -1,0 +1,18 @@
+{
+  "plugins": [
+    {
+      "id": "git-push-one-touch",
+      "kind": "tool",
+      "enabled": true,
+      "path": "./plugins/git-push-one-touch",
+      "entry": "push.js",
+      "_note": "Tukar path kepada ..\\git push one touch untuk guna folder plugin asal anda"
+    },
+    {
+      "id": "agentic-ask",
+      "kind": "runtime",
+      "enabled": true,
+      "path": "./plugins/agentic-ask"
+    }
+  ]
+}
