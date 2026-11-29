@@ -28,9 +28,9 @@ dengan hingar GPS supaya kamera, snap, manuver dan HUD boleh diuji. Tambah peta 
 | Turn banner, dock HUD, import `.pmtiles` | Label jalan (perlu glyph SDF dibundel) |
 | Sistem plugin + alat agen | |
 
-Disahkan di sini: typecheck, 31 ujian (Kalman, snap, manuver, router A*, gelung agen, proksi Node + Worker
-dengan hulu palsu), build produksi, ujian asap proksi, dan deploy GitHub Pages. **Belum diuji:** rendering
-dalam telefon sebenar, import OPFS, muat PMTiles sebenar, dan skrip Planetiler.
+Disahkan di sini: typecheck, 39 ujian (Kalman, snap, manuver, router A*, manifest region, gelung agen,
+proksi Node + Worker dengan hulu palsu), build produksi, ujian asap proksi, dan deploy GitHub Pages.
+**Belum diuji:** rendering dalam telefon sebenar, import OPFS, muat PMTiles sebenar, dan skrip Planetiler.
 
 Router A* core ada dalam `src/core/router.ts` (CSR + heap + ujian), tetapi belum disambungkan kepada
 graph OSM sebenar atau `nav.worker`.
@@ -85,6 +85,77 @@ Untuk dev tempatan Worker: salin `worker/.dev.vars.example` → `worker/.dev.var
 `tools\build-region.bat selangor` (Planetiler, Java 21+, belum diuji) → `tools\data\selangor.pmtiles` → Tetapan → *Import fail .pmtiles*.
 Untuk pembangunan: letak `public/regions/roads.pmtiles`. Skema dijangka OpenMapTiles (lapisan `transportation`, medan `class`).
 Atribusi © OpenStreetMap contributors dipaparkan pada peta.
+
+### Manifest region remote (R2/CDN)
+
+`public/regions/manifest.json` menyenaraikan region yang boleh dimuat turun. Apl memaparkan butang **Muat turun**
+dalam **Tetapan → Peta offline**, menstrim fail terus ke OPFS, menetapkannya aktif, kemudian memuat semula.
+
+```json
+{
+  "version": 1,
+  "regions": [
+    {
+      "id": "selangor",
+      "name": "Selangor",
+      "url": "https://regions.example.com/selangor.pmtiles",
+      "bytes": 123456789,
+      "bbox": [100.8, 2.4, 102.0, 3.9]
+    }
+  ]
+}
+```
+
+- `id` — huruf kecil, angka, sengkang (`selangor`, `kl-2026`). Tidak boleh berulang.
+- `url` — mutlak (R2/CDN) atau relatif kepada manifest.
+- `bytes`, `bbox`, `attribution` — pilihan; `bytes` untuk paparan saiz.
+- Manifest kosong (`regions: []`) sah — pengguna masih boleh import fail.
+
+**R2**
+
+1. Buat bucket, contoh `navi-regions`.
+2. Muat naik `selangor.pmtiles` dengan `Content-Type: application/vnd.pmtiles`.
+3. Sambung **custom domain** (bukan `r2.dev` untuk produksi) supaya Cloudflare cache Range requests.
+4. Tetapkan CORS:
+
+```json
+[
+  {
+    "AllowedOrigins": ["https://state-of-protocol.github.io"],
+    "AllowedMethods": ["GET", "HEAD"],
+    "AllowedHeaders": ["Range"],
+    "ExposeHeaders": ["Content-Range", "Accept-Ranges", "Content-Length", "ETag"],
+    "MaxAgeSeconds": 86400
+  }
+]
+```
+
+5. Sahkan Range:
+
+```powershell
+curl.exe -s -D - -o NUL -H "Range: bytes=0-6" https://<domain>/selangor.pmtiles
+```
+
+Mesti pulangkan `206` dan `Content-Range`. PMTiles tidak berfungsi jika CDN memulangkan `200` dengan fail penuh.
+
+## GPS sebenar
+
+GPS memerlukan **HTTPS** atau `localhost`. `http://192.168.x.x:5173` (LAN) tidak dedahkan `navigator.geolocation` —
+apl akan tunjuk mesej HTTPS. Gunakan versi GitHub Pages.
+
+Jika kebenaran pernah ditolak, pelayar tidak akan bertanya lagi sehingga anda benarkan semula:
+
+- **Chrome Android**: ketik ikon kunci/≡ di bar alamat → **Kebenaran** → **Lokasi** → **Benarkan** → muat semula.
+- **Chrome desktop**: ikon kunci → **Site settings** → **Location** → **Allow** → muat semula.
+- **Safari iPhone**: `aA` → **Tetapan Laman Web** → **Lokasi** → **Benarkan**.
+  Jika tiada: **Settings → Privacy & Security → Location Services → Safari Websites → While Using**.
+- **PWA dipasang**: buang dan pasang semula jika tetapan laman tidak muncul, atau benarkan dalam Settings peranti.
+
+Selepas itu: **Tetapan → Uji GPS** (mesti tunjuk koordinat), kemudian pilih **GPS sebenar**.
+Di dalam bangunan isyarat selalunya timeout — cuba di luar atau dekat tingkap.
+
+Mod GPS sekarang ialah **mod bebas**: ia hanya memusatkan peta pada kedudukan anda, tiada laluan/arahan.
+Laluan dan carian destinasi memerlukan M3/M4. Tanpa region peta diimport, peta akan kosong walaupun GPS berfungsi.
 
 ## Keputusan reka bentuk yang berbeza daripada perbincangan awal
 

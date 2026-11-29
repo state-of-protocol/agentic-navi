@@ -45,6 +45,7 @@ button { cursor: pointer; }
 
 .status { position: absolute; left: 50%; top: calc(108px + var(--sat)); transform: translateX(-50%); padding: 6px 14px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--warn); color: var(--warn); font-size: 0.9rem; white-space: nowrap; }
 .status[hidden] { display: none; }
+.gps-state { max-width: 90%; white-space: normal; text-align: center; line-height: 1.35; }
 
 /* Dock bawah (zon ibu jari) */
 .dock { position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 12px calc(10px + var(--sab)); background: linear-gradient(to top, var(--bg) 70%, transparent); display: flex; flex-direction: column; gap: 10px; }

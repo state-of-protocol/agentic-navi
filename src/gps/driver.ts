@@ -18,7 +18,9 @@ export class Driver {
   private along = 0;
   private wake: WakeLockSentinel | null = null;
   private sim: { route: Route; frame: LocalFrame } | null = null;
+  private lastGpsError = '';
   onError: (msg: string) => void = () => {};
+  onGpsState: (state: 'waiting' | 'ok' | 'error', msg?: string) => void = () => {};
 
   constructor(private nav: NavClient) {
     document.addEventListener('visibilitychange', () => {
@@ -34,14 +36,19 @@ export class Driver {
   start(mode: DriveMode) {
     this.stop();
     this.mode = mode;
-    if (mode === 'sim') this.startSim();
-    else this.startGps();
+    if (mode === 'sim') {
+      this.onGpsState('ok');
+      this.startSim();
+    } else {
+      this.startGps();
+    }
   }
 
   stop() {
     clearInterval(this.timer);
     if (this.watchId >= 0) navigator.geolocation.clearWatch(this.watchId);
     this.watchId = -1;
+    this.lastGpsError = '';
     void this.wake?.release().catch(() => {});
     this.wake = null;
   }
@@ -65,12 +72,20 @@ export class Driver {
   }
 
   private startGps() {
-    if (!('geolocation' in navigator)) {
-      this.onError('Peranti ini tiada GPS.');
+    if (!window.isSecureContext) {
+      this.reportGps('error', 'GPS hanya berfungsi pada HTTPS atau localhost. Buka versi GitHub Pages.');
       return;
     }
+    if (!('geolocation' in navigator)) {
+      this.reportGps('error', 'Pelayar ini tiada API lokasi. Cuba Chrome atau Safari terkini.');
+      return;
+    }
+
+    this.onGpsState('waiting', 'Menunggu isyarat GPS…');
     this.watchId = navigator.geolocation.watchPosition(
-      (pos) =>
+      (pos) => {
+        this.lastGpsError = '';
+        this.onGpsState('ok');
         this.nav.fix({
           lon: pos.coords.longitude,
           lat: pos.coords.latitude,
@@ -78,11 +93,30 @@ export class Driver {
           speed: pos.coords.speed,
           heading: pos.coords.heading,
           ts: pos.timestamp,
-        }),
-      (err) => this.onError(err.code === err.PERMISSION_DENIED ? 'Kebenaran lokasi ditolak.' : 'Isyarat GPS tidak tersedia.'),
+        });
+      },
+      (err) => {
+        const timeout = err.code === err.TIMEOUT;
+        const msg = err.code === err.PERMISSION_DENIED
+          ? 'Kebenaran lokasi disekat. Benarkan Lokasi dalam tetapan pelayar.'
+          : timeout
+            ? 'Menunggu isyarat GPS… Cuba di luar bangunan.'
+            : 'Isyarat GPS tidak tersedia.';
+
+        if (msg === this.lastGpsError) return;
+        this.lastGpsError = msg;
+        this.onGpsState(timeout ? 'waiting' : 'error', msg);
+        if (!timeout) this.onError(msg);
+      },
       { enableHighAccuracy: true, maximumAge: 0, timeout: 10000 },
     );
     void this.lockScreen();
+  }
+
+  private reportGps(state: 'waiting' | 'ok' | 'error', msg: string) {
+    this.lastGpsError = msg;
+    this.onGpsState(state, msg);
+    this.onError(msg);
   }
 
   private async lockScreen() {

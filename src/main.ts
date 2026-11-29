@@ -68,6 +68,8 @@ async function boot() {
   driver.simSpeed = settings.get('simSpeed', 16);
   const hud = createHud(document.getElementById('hud')!);
   driver.onError = (m) => hud.toast(m);
+  driver.onGpsState = (state, msg) =>
+    hud.setGpsState(state === 'ok' ? null : (msg ?? (state === 'waiting' ? 'Menunggu isyarat GPS…' : null)));
   const tools = new ToolRegistry();
   const app: AppContext = { map, nav, hud, settings, tools, driver };
 
@@ -85,6 +87,9 @@ async function boot() {
   nav.setRoute(mode === 'sim' ? demo : null);
   setRouteLine(mode === 'sim' ? demo : null);
   driver.start(mode);
+  if (mode === 'gps' && !sourceUrl) {
+    hud.toast('Tiada data peta. Import region dalam Tetapan untuk lihat jalan.');
+  }
 
   startRenderLoop(map, nav, document.getElementById('map')!);
 

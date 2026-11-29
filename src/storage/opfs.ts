@@ -56,6 +56,45 @@ export async function importRegion(id: string, file: File, onProgress?: (done: n
   }
 }
 
+/** Muat turun region remote terus ke OPFS, tanpa menyimpan fail penuh dalam RAM. */
+export async function downloadRegion(
+  id: string,
+  url: string,
+  onProgress?: (done: number, total: number) => void,
+  signal?: AbortSignal,
+): Promise<number> {
+  const res = await fetch(url, { signal });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+  const type = res.headers.get('content-type') ?? '';
+  if (type.includes('text/html')) throw new Error('URL memulangkan HTML, bukan PMTiles');
+  if (!res.body) throw new Error('Respons tiada badan');
+
+  const total = Number(res.headers.get('content-length') || 0);
+  const d = await dir();
+  const fh = await d.getFileHandle(`${id}.pmtiles`, { create: true });
+  const w = await fh.createWritable();
+  let done = 0;
+
+  const counter = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, ctl) {
+      done += chunk.byteLength;
+      onProgress?.(done, total > 0 ? total : done);
+      ctl.enqueue(chunk);
+    },
+  });
+
+  try {
+    await res.body.pipeThrough(counter).pipeTo(w);
+    if (done === 0) throw new Error('Fail kosong');
+    return done;
+  } catch (e) {
+    await w.abort().catch(() => {});
+    await d.removeEntry(`${id}.pmtiles`).catch(() => {});
+    throw e;
+  }
+}
+
 export async function deleteRegion(id: string) {
   await (await dir()).removeEntry(`${id}.pmtiles`);
 }

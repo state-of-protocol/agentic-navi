@@ -36,6 +36,8 @@ export interface Hud {
   setSpeed(kmh: number): void;
   setTrip(remainingM: number, etaMin: number, visible: boolean): void;
   setStatus(status: number): void;
+  /** Mesej GPS berterusan (menunggu / kebenaran disekat). null = sembunyi. */
+  setGpsState(text: string | null): void;
   addDockButton(label: string, svgPath: string, onClick: () => void): HTMLButtonElement;
   openSheet(title: string, content: HTMLElement): { close(): void };
   toast(msg: string): void;
@@ -49,6 +51,7 @@ export function createHud(root: HTMLElement): Hud {
     bannerIcon, h('div', { class: 'banner-copy' }, bannerDist, bannerText));
 
   const status = h('div', { class: 'status', hidden: true, role: 'status' });
+  const gpsState = h('div', { class: 'status gps-state', hidden: true, role: 'status', 'aria-live': 'polite' });
   const arrow = h('div', { class: 'vehicle', 'aria-hidden': 'true' });
   arrow.innerHTML = '<svg viewBox="0 0 48 48" width="44" height="44"><path d="M24 4 40 42 24 34 8 42Z" fill="#00E5FF" stroke="#003F4A" stroke-width="3" stroke-linejoin="round"/></svg>';
 
@@ -64,7 +67,7 @@ export function createHud(root: HTMLElement): Hud {
 
   const sheetHost = h('div', { class: 'sheet-host' });
   const toastEl = h('div', { class: 'toast', hidden: true, role: 'status' });
-  root.append(banner, status, arrow, dock, sheetHost, toastEl);
+  root.append(banner, status, gpsState, arrow, dock, sheetHost, toastEl);
 
   let toastTimer = 0;
   let lastBanner = '';
@@ -93,6 +96,10 @@ export function createHud(root: HTMLElement): Hud {
       const t = STATUS_TEXT[s];
       status.hidden = !t;
       if (t) status.textContent = t;
+    },
+    setGpsState(text) {
+      gpsState.hidden = !text;
+      if (text) gpsState.textContent = text;
     },
     addDockButton(label, svgPath, onClick) {
       const b = h('button', { class: 'dock-btn', type: 'button', onclick: onClick }, icon(svgPath, 24), h('span', {}, label));
