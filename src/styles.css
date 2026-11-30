@@ -76,6 +76,7 @@ button { cursor: pointer; }
 .form .check { flex-direction: row; align-items: center; gap: 10px; color: var(--text); }
 .form .check input { width: 22px; height: 22px; accent-color: var(--route); }
 .form button, .primary { min-height: 48px; padding: 0 16px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; }
+.form button.primary { background: var(--route); color: #00262c; border-color: var(--route); font-weight: 600; }
 .primary { background: var(--route); color: #00262c; border-color: var(--route); font-weight: 600; }
 .danger { color: var(--danger); }
 .muted { color: var(--muted); font-size: 0.9rem; margin: 0; }

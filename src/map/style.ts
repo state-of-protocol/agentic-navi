@@ -2,9 +2,9 @@ import type { StyleSpecification, LayerSpecification, ExpressionSpecification } 
 
 export const COLORS = {
   bg: '#090B10',
-  minor: '#232936',
-  mid: '#2F3748',
-  major: '#3D4659',
+  minor: '#55627A',
+  mid: '#6B7A96',
+  major: '#8290AD',
   route: '#00E5FF',
   routeCasing: '#003F4A',
 } as const;
