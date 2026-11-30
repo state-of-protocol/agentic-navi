@@ -14,6 +14,7 @@ import { OpfsSource } from './map/pmtiles-opfs';
 import { FOCUS_Y } from './map/camera';
 import { startRenderLoop } from './map/render-loop';
 import { openRegion, listRegions } from './storage/opfs';
+import { h } from './ui/dom';
 import { createHud, ICONS } from './ui/hud';
 import { openSettings } from './ui/settings-sheet';
 import { loadPlugins } from './plugins/loader';
@@ -88,7 +89,16 @@ async function boot() {
   setRouteLine(mode === 'sim' ? demo : null);
   driver.start(mode);
   if (!sourceUrl) {
-    hud.toast('Tiada data peta. Buka Tetapan → Peta offline → Muat turun region.');
+    hud.toast('Tiada data peta. Buka Tetapan - Peta offline - Muat turun region.');
+    const empty = h('div', { class: 'map-empty', role: 'status' },
+      h('p', {}, 'Peta offline belum dimuat turun.'),
+      h('p', { class: 'muted' }, 'Muat turun region Lembah Klang (14.5 MB) untuk lihat jalan tanpa Internet.'),
+      h('button', {
+        type: 'button', class: 'primary',
+        onclick: () => openSettings(app, () => location.reload()),
+      }, 'Buka Tetapan'),
+    );
+    document.getElementById('hud')!.append(empty);
   }
 
   startRenderLoop(map, nav, document.getElementById('map')!);
